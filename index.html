@@ -87,29 +87,38 @@ a.training:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
      Vaste naamopbouw: CKC_<leeftijd>_Training-<nr>_<Onderwerp>.html
      Let op: hoofdletters tellen mee, en de O is een letter, geen nul.
   2. Kopieer hieronder een blok { ... } en pas de gegevens aan.
-     - leeftijd:    bepaalt onder welke knop de training staat (bijv. "O9-O10", "O11-O12").
+     - leeftijd:    bepaalt onder welke knop de training staat (bijv. "O9", "O10").
      - teamfunctie: "Aanvallen", "Verdedigen" of "Omschakelen".
      - link:        exact dezelfde bestandsnaam als op GitHub.
   Een nieuwe leeftijdscategorie verschijnt vanzelf als knop zodra er een training voor is.
 */
 var TRAININGEN = [
   {
-    leeftijd: "O9-O10",
+    leeftijd: "O9",
     nr: 1,
     titel: "Vrijlopen",
     teamfunctie: "Aanvallen",
     thema: "Positiespel in de opbouw. Begin van het seizoen.",
     onderdelen: ["Warming-up", "2 tegen 1", "2 tegen 1 vrij", "Partijspel 3 tegen 3"],
-    link: "CKC_O9-O10_Training-1_Vrijlopen.html"
+    link: "CKC_O9_Training-1_Vrijlopen.html"
   },
   {
-    leeftijd: "O9-O10",
+    leeftijd: "O9",
     nr: 2,
     titel: "Positiespel 2 tegen 1",
     teamfunctie: "Aanvallen",
     thema: "Opbouwen en aanvallen met 2 tegen 1. Herhaal een paar weken.",
     onderdelen: ["Passen en trappen", "2 tegen 1 in twee vakken", "Partijspel met keepers", "Partijspel 3 tegen 3"],
-    link: "CKC_O9-O10_Training-2_Positiespel.html"
+    link: "CKC_O9_Training-2_Positiespel.html"
+  },
+  {
+    leeftijd: "O10",
+    nr: 3,
+    titel: "Kaatsende spits",
+    teamfunctie: "Aanvallen",
+    thema: "Positiespel in de diepte: de spits kaatst, een derde speler werkt af.",
+    onderdelen: ["Driehoek: passen en kaatsen", "Kaatsende spits", "Spits onder druk", "Partijspel in formatie"],
+    link: "CKC_O10_Training-3_Kaatsende-spits.html"
   }
 ];
 
@@ -125,7 +134,7 @@ var TRAININGEN = [
 
   if(!leeftijden.length){main.innerHTML='<p class="empty">Er staan nog geen trainingen klaar.</p>';return}
 
-  // Gekozen categorie: uit de link (#O9-O10), anders laatst gekozen, anders de eerste
+  // Gekozen categorie: uit de link (#O9), anders laatst gekozen, anders de eerste
   var gekozen = decodeURIComponent((location.hash||"").slice(1));
   if(leeftijden.indexOf(gekozen)<0){
     try{gekozen = localStorage.getItem("ckc-leeftijd")}catch(e){gekozen=null}
