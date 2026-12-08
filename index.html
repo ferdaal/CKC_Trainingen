@@ -58,6 +58,10 @@ a.training:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .how ul{margin:0;padding-left:20px}
 .how li{margin:0 0 8px}
 .empty{color:var(--muted)}
+.filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.flabel{color:var(--muted);font-size:15px;min-width:66px}
+.filter .teams{margin:0}
+.teams button .c{opacity:.65;font-size:14px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -65,7 +69,8 @@ a.training:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   <header>
     <h1>CKC trainingen</h1>
     <p class="intro">Per training: een animatie van elke oefening, wat je neerzet en waar je op coacht. Gemaakt om op je telefoon langs het veld te gebruiken.</p>
-    <div class="teams" id="teams" role="group" aria-label="Kies je leeftijdscategorie"></div>
+    <div class="filter" id="rowTeams"><span class="flabel">Leeftijd</span><div class="teams" id="teams" role="group" aria-label="Kies je leeftijdscategorie"></div></div>
+    <div class="filter" id="rowThema" hidden><span class="flabel">Thema</span><div class="teams" id="themas" role="group" aria-label="Kies een thema"></div></div>
   </header>
 
   <main id="main"></main>
@@ -89,6 +94,8 @@ a.training:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   2. Kopieer hieronder een blok { ... } en pas de gegevens aan.
      - leeftijd:    bepaalt onder welke knop de training staat (bijv. "O9", "O10").
      - teamfunctie: "Aanvallen", "Verdedigen" of "Omschakelen".
+                    Zodra een leeftijd trainingen in meer dan één teamfunctie heeft,
+                    verschijnen er vanzelf themaknoppen.
      - link:        exact dezelfde bestandsnaam als op GitHub.
   Een nieuwe leeftijdscategorie verschijnt vanzelf als knop zodra er een training voor is.
 */
@@ -119,6 +126,15 @@ var TRAININGEN = [
     thema: "Positiespel in de diepte: de spits kaatst, een derde speler werkt af.",
     onderdelen: ["Driehoek: passen en kaatsen", "Kaatsende spits", "Spits onder druk", "Partijspel in formatie"],
     link: "CKC_O10_Training-3_Kaatsende-spits.html"
+  },
+  {
+    leeftijd: "O10",
+    nr: 4,
+    titel: "Storen",
+    teamfunctie: "Verdedigen",
+    thema: "Als verdediger storen tegen 2 aanvallers: ballijn dicht, niet happen, op het juiste moment veroveren.",
+    onderdelen: ["Viertallen en duel 1 tegen 1", "Storen 1 tegen 2", "Partijspel op 4 doeltjes"],
+    link: "CKC_O10_Training-4_Storen.html"
   }
 ];
 
@@ -147,7 +163,30 @@ var TRAININGEN = [
       var b=document.createElement("button"); b.type="button"; b.textContent=l;
       b.addEventListener("click",function(){kies(l)}); teamsEl.appendChild(b);
     });
-  } else teamsEl.hidden = true;
+  } else document.getElementById("rowTeams").hidden = true;
+
+  // Thema: onthouden tot de browser sluit; "Alles" als het gekozen thema bij deze leeftijd niet bestaat
+  var themaEl = document.getElementById("themas"), thema = "Alles";
+  try{thema = sessionStorage.getItem("ckc-thema") || "Alles"}catch(e){}
+  function kiesThema(t){
+    thema = t; try{sessionStorage.setItem("ckc-thema",t)}catch(e){}
+    render();
+  }
+  function themaKnoppen(vanTeam){
+    var aanwezig = FUNCTIES.filter(function(f){return vanTeam.some(function(t){return t.teamfunctie===f})});
+    var row = document.getElementById("rowThema");
+    if(aanwezig.length<2){row.hidden = true; return "Alles"}
+    row.hidden = false; themaEl.innerHTML = "";
+    var actief = (thema==="Alles"||aanwezig.indexOf(thema)>=0) ? thema : "Alles";
+    ["Alles"].concat(aanwezig).forEach(function(f){
+      var n = f==="Alles" ? vanTeam.length : vanTeam.filter(function(t){return t.teamfunctie===f}).length;
+      var b = document.createElement("button"); b.type = "button";
+      b.innerHTML = esc(f)+'<span class="c">'+n+'</span>';
+      b.setAttribute("aria-pressed", f===actief ? "true" : "false");
+      b.addEventListener("click", function(){kiesThema(f)}); themaEl.appendChild(b);
+    });
+    return actief;
+  }
 
   function kies(l){
     gekozen = l;
@@ -164,7 +203,9 @@ var TRAININGEN = [
     titel.textContent = "Trainingen " + gekozen;
     titel.style.fontSize = "34px";
     main.appendChild(titel);
+    var actief = themaKnoppen(vanTeam);
     FUNCTIES.forEach(function(f){
+      if(actief!=="Alles" && f!==actief) return;
       var lijst = vanTeam.filter(function(t){return t.teamfunctie===f}).sort(function(a,b){return a.nr-b.nr});
       if(!lijst.length) return;
       var sec = document.createElement("section");
