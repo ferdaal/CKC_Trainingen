@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O10 Training 2: dieptespel in de opbouw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E9EEEA; --surface:#FFFFFF; --ink:#16241C; --muted:#4E5F55; --line:#C9D3CC;
+  --team:#1E5BD8; --def:#F08A1C; --accent:#1E5BD8; --chip:#DCE5DF;
+  --ok:#22B35A; --bad:#E5484D;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1813; --surface:#16231C; --ink:#E4ECE6; --muted:#9DB0A4; --line:#2A3B31;
+    --team:#5B8CFF; --def:#FFA040; --accent:#7EA6FF; --chip:#22342A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1813; --surface:#16231C; --ink:#E4ECE6; --muted:#9DB0A4; --line:#2A3B31;
+  --team:#5B8CFF; --def:#FFA040; --accent:#7EA6FF; --chip:#22342A;
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 18px 48px}
+header h1{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;
+  font-size:clamp(34px,6vw,54px);line-height:1;margin:0 0 6px;letter-spacing:.2px}
+header p{margin:0;color:var(--muted);max-width:62ch}
+nav{display:flex;gap:6px;overflow-x:auto;margin:20px -18px 18px;padding:0 18px 4px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+  font:inherit;font-size:15px;padding:8px 14px;border-radius:999px;cursor:pointer;display:flex;gap:8px;align-items:center}
+nav button .l{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:18px;
+  width:24px;height:24px;border-radius:50%;background:var(--chip);display:grid;place-items:center;line-height:1}
+nav button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button[aria-selected="true"] .l{background:var(--bg);color:var(--ink)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.stage{background:var(--surface);border-radius:14px;padding:12px;border:1px solid var(--line)}
+svg#field{width:100%;height:auto;display:block;border-radius:8px;touch-action:manipulation}
+.caption{min-height:4.6em;padding:12px 6px 4px}
+.caption .n{color:var(--muted);font-size:14px}
+.caption .t{font-size:19px;line-height:1.4;margin-top:2px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 4px 2px}
+.controls button{font:inherit;font-size:15px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:10px;padding:8px 12px;cursor:pointer;min-height:42px}
+.controls button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:96px}
+.controls .sp{flex:1}
+.dots{display:flex;gap:5px;padding:8px 6px 2px}
+.dots i{height:5px;flex:1;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);padding:10px 6px 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:30px;height:14px}
+.info h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:32px;line-height:1.05;margin:0 0 4px}
+.info .time{color:var(--muted);margin:0 0 14px}
+.info .goal{font-size:20px;line-height:1.4;margin:0 0 18px;padding-left:14px;border-left:4px solid var(--team)}
+.block{margin:0 0 16px}
+.block h3{font-size:15px;margin:0 0 4px;color:var(--muted);font-weight:700}
+.block p{margin:0 0 6px}
+.block ul{margin:0;padding-left:20px}
+.block li{margin:0 0 6px}
+.overview{display:grid;gap:22px}
+.timeline{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.timeline button{font:inherit;border:0;border-right:1px solid var(--line);background:none;color:var(--ink);text-align:left;
+  padding:12px;cursor:pointer;min-width:0}
+.timeline button:last-child{border-right:0}
+.timeline b{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:22px;line-height:1.1}
+.timeline small{color:var(--muted);font-size:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.timeline{flex-direction:column}.timeline button{border-right:0;border-bottom:1px solid var(--line)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:26px;margin:0 0 8px}
+.card p,.card li{margin:0 0 8px}
+.card ul{padding-left:20px;margin:0}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-size:15px;margin:0 0 10px;padding:6px 0}
+.back:hover{color:var(--ink)}
+.back:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.count{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.count>span{color:var(--muted);font-size:15px}
+#kids{display:flex;gap:4px}
+#kids button{width:46px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+  font:inherit;font-weight:700;font-size:18px;cursor:pointer}
+#kids button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#kids button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mat{width:100%;border-collapse:collapse;font-size:16px;margin:4px 0 10px}
+.mat th,.mat td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.mat th{font-size:14px;color:var(--muted);font-weight:700}
+.mat .num{text-align:right;font-variant-numeric:tabular-nums;width:76px}
+.mat td.num{font-weight:700}
+.mat small{display:block;color:var(--muted);font-size:14px}
+.note{color:var(--muted);font-size:15px}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.variants{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 10px}
+.variants button{font:inherit;font-size:15px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:40px}
+.variants button[aria-pressed="true"]{background:var(--team);color:#fff;border-color:var(--team)}
+.variants button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stage.fs .variants{display:none!important}
+[hidden]{display:none!important}
+.stage.fs{position:fixed;inset:0;z-index:50;border-radius:0;border:0;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);
+  background:#0E1813;color:#E4ECE6}
+
+.stage.fs .legend{display:none}
+.stage.fs>*{flex:0 0 auto}
+.stage.fs>svg#field{flex:1 1 auto;min-height:0;height:100%;border-radius:6px}
+.stage.fs .caption{min-height:0}
+.stage.fs .caption .n{color:#9DB0A4}
+.stage.fs .caption .t{font-size:22px}
+.stage.fs.notext .caption{display:none}
+.stage.fs .controls button{background:#16231C;color:#E4ECE6;border-color:#2A3B31}
+.stage.fs .controls button.primary{background:#E4ECE6;color:#0E1813;border-color:#E4ECE6}
+.stage.fs .dots i{background:#2A3B31}
+.stage.fs .dots i.on{background:#E4ECE6}
+body.fsopen{overflow:hidden}
+.stage.fs{padding-left:calc(env(safe-area-inset-left,0px) + 8px);padding-right:calc(env(safe-area-inset-right,0px) + 8px)}
+.hint{display:none;color:#9DB0A4;font-size:14px;padding:6px 4px 0}
+@media (orientation: portrait){.stage.fs.wide .hint{display:block}}
+@media (orientation: landscape) and (max-height: 560px){
+  .stage.fs{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,30%);grid-template-rows:auto minmax(0,1fr) auto;
+    gap:4px 14px;padding-top:calc(env(safe-area-inset-top,0px) + 6px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
+  .stage.fs>svg#field{grid-column:1;grid-row:1 / -1;width:100%;height:100%;min-height:0}
+  .stage.fs .dots{grid-column:2;grid-row:1;padding-top:4px}
+  .stage.fs .caption{grid-column:2;grid-row:2;overflow-y:auto;padding:6px 2px}
+  .stage.fs .caption .t{font-size:17px}
+  .stage.fs .controls{grid-column:2;grid-row:3;gap:6px;padding:0}
+  .stage.fs .controls .sp{display:none}
+  .stage.fs .controls button{min-height:38px;padding:6px 10px;font-size:14px;flex:1 1 auto}
+  .stage.fs.notext{grid-template-columns:minmax(0,1fr) auto}
+  .stage.fs.notext .controls{flex-direction:column}
+  .stage.fs.notext .dots{display:none}
+}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="./#O10">&#8592; Alle trainingen</a>
+    <h1>Training 2: dieptespel in de opbouw</h1>
+    <p>O10. Eén leerdoel voor de hele training: de dubbele taak van de centrale middenvelder. Hij helpt bij de opbouw én is het aanspeelpunt diep, als een spits.</p>
+    <div class="count" role="group" aria-label="Aantal kinderen"><span>Aantal kinderen</span><div id="kids"></div></div>
+  </header>
+
+  <nav role="tablist" id="tabs"></nav>
+
+  <section id="ov" class="overview">
+    <div class="timeline" id="timeline"></div>
+    <div class="cols">
+      <div class="card">
+        <h2>Materiaal klaarzetten</h2>
+        <div id="matBox"></div>
+      </div>
+      <div class="card">
+        <h2 id="indTitle">Indeling</h2>
+        <div id="indBox"></div>
+      </div>
+    </div>
+    <div class="cols3">
+      <div class="card">
+        <h2>Het idee</h2>
+        <p>De centrale middenvelder heeft vandaag een dubbele taak. Hij verzorgt de opbouw: hij is aanspeelbaar voor de opbouwers. En hij is het aanspeelpunt diep, zoals een spits, en gaat mee de aanval in via een kaats of een dribbel.</p>
+        <p>In de animaties is hij <strong>paars</strong>. Hij speelt altijd mee met de ploeg die de bal heeft.</p>
+        <p>Voor de kinderen: <strong>“Zoek de middenvelder. Hij kaatst, of hij neemt hem mee naar voren.”</strong></p>
+      </div>
+      <div class="card">
+        <h2>Voor je begint</h2>
+        <ul>
+          <li>Zet alles in één keer neer: de ruit(en), de vakken van 12 × 12, en het partijveld.</li>
+          <li>Maak van het vak van oefening B meteen het bovenste vak van oefening C. Dan zet je voor C alleen nog het onderste vak erbij.</li>
+          <li>Kies één centrale middenvelder en laat hem staan. Wissel hem pas als hij het goed kan: op zaterdag is deze taak heel belangrijk.</li>
+          <li>Geef een paars hesje (of een derde kleur) aan de centrale middenvelder.</li>
+          <li>Na afloop samen opruimen en vragen: “Wat heb je vandaag geleerd?”</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Iemand afgemeld of te laat?</h2>
+        <ul>
+          <li>Bij de ruit: 4 tot 7 kinderen per ruit. Een extra kind sluit aan bij de start.</li>
+          <li>Bij B: een vak met 5 is de vorm uit het handboek. Wie over is, wacht en wisselt met de verdediger.</li>
+          <li>Bij C en D: minder kinderen? Haal eerst een opbouwer of verdediger weg. De centrale middenvelder blijft altijd.</li>
+          <li>Speel als trainer niet vast mee. Je bent nodig om de middenvelder te coachen.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="drill" class="grid" hidden>
+    <div class="stage">
+      <div class="variants" id="variants" hidden></div>
+      <svg id="field" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animatie van de oefening"></svg>
+      <div class="dots" id="dots"></div>
+      <div class="caption" aria-live="polite"><div class="n" id="capN"></div><div class="t" id="capT"></div></div>
+      <div class="controls">
+        <button id="bPrev" aria-label="Vorige stap">◀ Stap</button>
+        <button id="bPlay" class="primary">Pauze</button>
+        <button id="bNext" aria-label="Volgende stap">Stap ▶</button>
+        <span class="sp"></span>
+        <button id="bSlow" aria-pressed="false">Langzaam</button>
+        <button id="bTxt" aria-pressed="false" hidden>Tekst uit</button>
+        <button id="bFs">Volledig scherm</button>
+      </div>
+      <div class="hint">Tip: draai je telefoon voor een groter veld.</div>
+      <div class="legend">
+        <span><svg viewBox="0 0 30 14"><circle cx="15" cy="7" r="6" fill="var(--team)" stroke="#fff" stroke-width="1.5"/></svg>Blauw</span>
+        <span><svg viewBox="0 0 30 14"><circle cx="15" cy="7" r="6" fill="var(--def)" stroke="#fff" stroke-width="1.5"/></svg>Oranje</span>
+        <span id="lgJoker"><svg viewBox="0 0 30 14"><circle cx="15" cy="7" r="6" fill="#F5C518" stroke="#fff" stroke-width="1.5"/></svg>Joker</span>
+        <span id="lgNeutral"><svg viewBox="0 0 30 14"><circle cx="15" cy="7" r="6" fill="#A970FF" stroke="#fff" stroke-width="1.5"/></svg>Centrale middenvelder</span>
+        <span><svg viewBox="0 0 30 14"><line x1="2" y1="7" x2="28" y2="7" stroke="var(--team)" stroke-width="2.4" stroke-dasharray="5 4"/></svg>Loopt</span>
+        <span><svg viewBox="0 0 30 14"><line x1="2" y1="7" x2="26" y2="7" stroke="var(--ink)" stroke-width="2.2"/><path d="M22 3 L28 7 L22 11" fill="none" stroke="var(--ink)" stroke-width="2.2"/></svg>Pass</span>
+        <span><svg viewBox="0 0 30 14"><path d="M2 7 Q6 1 10 7 T18 7 T26 7" fill="none" stroke="var(--ink)" stroke-width="2.2"/></svg>Dribbel</span>
+        <span id="lgShadow"><svg viewBox="0 0 30 14"><circle cx="9" cy="7" r="5.5" fill="none" stroke="var(--ok)" stroke-width="2.4"/><circle cx="22" cy="7" r="5.5" fill="none" stroke="var(--bad)" stroke-width="2.4" stroke-dasharray="3 2"/></svg>Vrij / in de schaduw</span>
+      </div>
+    </div>
+    <div class="info" id="info"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+
+/* ---------- Oefeningen ---------- */
+var DRILLS=[
+{
+  id:"a", letter:"A", tab:"Passen en kaatsen", title:"Warming-up: passen, verwerken, kaatsen en dribbelen", time:"10 minuten", min:10,
+  w:12,h:14,m:2.4,shadow:false,size:0.6,noBorder:true,
+  pions:[[6,14],[6,8],[6,0],[0,7]],
+  lines:[[6,14,6,8],[6,8,6,0],[6,0,0,7],[0,7,6,14]],
+  actors:{
+    s1:{t:"team",p:[6,15.1]}, s2:{t:"team",p:[7.1,15.6]}, m:{t:"team",p:[6,9.1]}, t:{t:"team",p:[6,-1.1]},
+    ball:{t:"ball",p:[6,14.5]}
+  },
+  steps:[
+    {d:3.0,c:"Een ruit van pionnen. Twee kinderen beginnen onderaan met de bal, in het midden staat een kaatser en bovenaan nog één."},
+    {d:1.3,c:"Passen: speel de kaatser aan.",mv:{ball:["pass",[6,9.7]]}},
+    {d:1.5,c:"Kaatsen: hij legt de bal terug in je loop.",mv:{s1:["run",[6,12.2]],ball:["pass",[6.4,11.6]]}},
+    {d:1.4,c:"Speel diep naar boven.",mv:{ball:["pass",[6,-0.5]]}},
+    {d:2.0,c:"Verwerken: aannemen en buitenom terugdribbelen.",mv:{t:["none",[-1.2,6.6]],ball:["dribble",[-0.7,7.1]]}},
+    {d:2.2,c:"Iedereen schuift door: wie speelde wordt kaatser, de kaatser gaat naar boven.",mv:{t:["none",[5.2,15.4]],ball:["dribble",[5.8,14.6]],s1:["run",[6,9.1]],m:["run",[6,-1.1]]}},
+    {d:2.8,c:"De volgende begint. Na een paar minuten draai je de ruit om, zodat je de andere kant op dribbelt."}
+  ],
+  goal:"Passen, de bal verwerken, kaatsen en dribbelen: de bewegingen van de centrale middenvelder.",
+  setup:"Een ruit van ongeveer 12 × 14 meter: een startpion, een pion in het midden voor de kaatser, een pion bovenaan en een pion links. 1 bal per ruit, een tweede klaar bij de start.",
+  coach:["Kaatsen: terugleggen in de loop, niet op de voeten.","Verwerken: neem de bal aan in de richting waar je heen wilt.","Draai de ruit om, zodat iedereen ook met links speelt."],
+  o10:"Moeilijker: de kaatser speelt met 1 keer raken. Makkelijker: groter tussen de pionnen.",
+  ombouw:"Naar B: niets verplaatsen. De vakken heb je vooraf al neergezet."
+},
+{
+  id:"b", letter:"B", tab:"Positiespel 3:1+1", title:"Positiespel 3 tegen 1 plus de centrale middenvelder", time:"15 minuten", min:15,
+  w:12,h:12,m:2.0,shadow:true,size:0.6,
+  cones:[[0,0],[12,0],[0,12],[12,12]],
+  actors:{
+    t:{t:"team",p:[6,-0.6]}, l:{t:"team",p:[-0.6,6]}, r:{t:"team",p:[12.6,6]}, c:{t:"neutral",p:[6,12]},
+    d:{t:"def",p:[6,5]},
+    ball:{t:"ball",p:[6,0]}
+  },
+  steps:[
+    {d:3.2,c:"Drie opbouwers op de zijkanten, één verdediger in het vak. De centrale middenvelder (paars) staat op de onderste lijn en speelt mee met wie de bal heeft."},
+    {d:1.6,c:"Rondspelen. De verdediger jaagt.",mv:{ball:["pass",[0.0,5.8]],d:["run",[3.5,5.5]]}},
+    {d:1.8,c:"De centrale middenvelder beweegt langs zijn lijn tot hij aanspeelbaar is.",mv:{c:["run",[8,12]],d:["run",[3.0,6.2]]}},
+    {d:1.4,c:"Aanspeelpunt diep: inspelen op de middenvelder.",mv:{ball:["pass",[7.6,11.5]],d:["run",[5.6,8.6]]}},
+    {d:1.4,c:"Hij kaatst op een opbouwer die vrij staat.",mv:{ball:["pass",[12.0,6.4]]}},
+    {d:2.0,c:"En hij verzorgt de opbouw: hij schuift mee en blijft aanspeelbaar.",mv:{c:["run",[10,12]],t:["run",[8.2,-0.6]],d:["run",[9.2,6.6]],r:["none",[12.6,4.4]],ball:["dribble",[12.0,4.2]]}},
+    {d:1.3,c:"Pass naar boven.",mv:{ball:["pass",[8.2,0.0]]}},
+    {d:3.0,c:"Wint de verdediger de bal, dan ruilt hij met wie de bal verloor. De centrale middenvelder blijft staan."}
+  ],
+  goal:"De centrale middenvelder leert zijn dubbele taak: aanspeelbaar zijn in de opbouw én aanspeelpunt diep zijn.",
+  setup:"Vak van 12 × 12 meter met hoedjes op de hoeken. Twee kleuren hesjes, en een derde kleur voor de centrale middenvelder. Leg reserveballen rond het vak.",
+  coach:["Coach vooral de centrale middenvelder: beweeg langs je lijn tot de bal bij je kan komen.","Na het kaatsen meteen weer aanspeelbaar zijn.","Wissel de centrale middenvelder pas als hij het goed kan."],
+  o10:"Moeilijker: de middenvelder speelt met 1 keer raken. Makkelijker: de verdediger mag niet op de middenvelder jagen.",
+  ombouw:"Naar C: het vak blijft liggen als bovenste vak. Zet er een tweede vak onder, met een doeltje aan elke zijkant."
+},
+{
+  id:"c", letter:"C", tab:"Twee vakkenspel", title:"Twee vakkenspel: samenspelen in de opbouw en de aanval", time:"15 minuten", min:15,
+  w:12,h:24,m:2.0,shadow:true,size:0.6,
+  cones:[[0,0],[12,0],[0,12],[12,12],[0,24],[12,24]],
+  hlines:[12], goals:[[0,18,"l",2.4],[12,18,"r",2.4]],
+  actors:{
+    b3:{t:"team",p:[6,0.8]}, b2:{t:"team",p:[0.8,6]}, b5:{t:"team",p:[11.2,6]}, c:{t:"neutral",p:[6,12]},
+    o9:{t:"def",p:[6,5.5]},
+    b6:{t:"team",p:[2.5,16]}, b11:{t:"team",p:[9.5,16]}, o5:{t:"def",p:[3.5,20]}, o2:{t:"def",p:[8.5,20.5]},
+    ball:{t:"ball",p:[6.3,1.4]}
+  },
+  steps:[
+    {d:3.4,c:"Twee vakken. Boven bouwt blauw op: 3 tegen 1 plus de centrale middenvelder. Onder is het 2 tegen 2. Blauw scoort met een dribbel over de onderste lijn."},
+    {d:1.4,c:"Opbouwen in het bovenste vak.",mv:{ball:["pass",[1.3,6.2]],o9:["run",[3.6,5.4]]}},
+    {d:1.8,c:"De centrale middenvelder maakt zich aanspeelbaar.",mv:{c:["run",[7.5,12]],o9:["run",[4.6,6.0]]}},
+    {d:1.4,c:"Inspelen op de middenvelder.",mv:{ball:["pass",[7.2,11.6]]}},
+    {d:2.0,c:"Hij gaat mee de aanval in, hier met een dribbel. Nu is het onder 3 tegen 2.",mv:{c:["none",[7,15.4]],ball:["dribble",[7.2,16.1]],o2:["run",[7.8,19.4]]}},
+    {d:1.8,c:"De speler zonder bal loopt vrij.",mv:{b6:["run",[2,18.6]],o5:["run",[4.2,21]]}},
+    {d:1.3,c:"Pass op de vrije speler.",mv:{ball:["pass",[2.4,18.4]]}},
+    {d:1.8,c:"Lijndribbel: over de onderste lijn is een punt.",mv:{b6:["none",[2.0,24.2]],ball:["dribble",[2.2,24.8]],o5:["run",[3.6,22.8]]}},
+    {d:3.2,c:"Verovert oranje de bal, dan scoort oranje op een doeltje aan de zijlijn. Daarna begint blauw weer boven."}
+  ],
+  goal:"Samenspelen in de opbouw en de aanval. De centrale middenvelder gaat mee naar voren via een kaats of een dribbel.",
+  setup:"Twee vakken van 12 × 12 meter onder elkaar. Het bovenste is het vak van oefening B. Aan beide zijkanten van het onderste vak een doeltje voor oranje.",
+  coach:["Geef de mogelijkheden aan: kan het diep, kan de middenvelder mee?","De centrale middenvelder gaat mee via een kaats of een dribbel.","Blauw scoort met een lijndribbel, oranje na balverovering op een doeltje aan de zijlijn."],
+  o10:"Moeilijker: onder 2 tegen 3. Makkelijker: de middenvelder mag niet aangevallen worden in het bovenste vak.",
+  ombouw:"Naar D: niets verplaatsen. Het partijveld heb je vooraf al neergezet."
+},
+{
+  id:"d", letter:"D", tab:"Partijspel", title:"Partijspel: 3 tegen 1 plus 1 op elke helft", time:"20 minuten", min:20,
+  w:24,h:34,m:2.4,shadow:true,size:0.9,
+  cones:[[0,0],[24,0],[0,17],[24,17],[0,34],[24,34]],
+  hlines:[17], goals:[[12,0,"t",4],[12,34,"b",4]],
+  actors:{
+    b1:{t:"team",p:[5,5]}, b2:{t:"team",p:[19,5]}, b3:{t:"team",p:[12,9]}, bs:{t:"team",p:[12,23]},
+    o1:{t:"def",p:[5,29]}, o2:{t:"def",p:[19,29]}, o3:{t:"def",p:[12,26]}, os:{t:"def",p:[12,12]},
+    c:{t:"neutral",p:[12,17]},
+    ball:{t:"ball",p:[5.6,5.6]}
+  },
+  steps:[
+    {d:3.4,c:"Partijspel. Op elke helft bouwen 3 opbouwers op tegen 1 spits. De centrale middenvelder (paars) op de middenlijn speelt mee met wie de bal heeft."},
+    {d:1.8,c:"Blauw bouwt op. De spits van oranje jaagt.",mv:{os:["run",[8.5,7.4]],ball:["pass",[11.6,9.4]]}},
+    {d:1.8,c:"De centrale middenvelder maakt zich aanspeelbaar.",mv:{c:["run",[15,16]],os:["run",[10.4,10.6]]}},
+    {d:1.4,c:"Inspelen op de middenvelder.",mv:{ball:["pass",[14.6,15.6]]}},
+    {d:1.8,c:"De spits vraagt de bal diep.",mv:{bs:["run",[17,22]],o3:["run",[14.2,24.6]]}},
+    {d:1.4,c:"De middenvelder speelt diep op de spits.",mv:{ball:["pass",[16.6,21.6]]}},
+    {d:1.8,c:"Doorgaan richting doel.",mv:{bs:["none",[15,27.4]],ball:["dribble",[14.6,28.2]],o3:["run",[13,27]]}},
+    {d:1.1,c:"Afronden.",mv:{ball:["pass",[11.4,34.6]]}},
+    {d:3.2,c:"Nu bouwt oranje op vanaf de eigen achterlijn. De centrale middenvelder speelt dan met oranje mee."}
+  ],
+  goal:"Alles samen in een wedstrijd: opbouwen met overtal, en via de centrale middenvelder de diepte in.",
+  setup:"Partijveld van ongeveer 24 × 34 meter met een middenlijn en aan beide kanten een doel. De centrale middenvelder speelt op de middenlijn.",
+  coach:["Zoek de centrale middenvelder: hij is het aanspeelpunt diep.","Kan het niet diep? Dan rustig rondspelen in de eigen helft.","Laat de centrale middenvelder staan tot hij het goed kan."],
+  o10:"Moeilijker: de spits mag ook terugzakken om te storen. Makkelijker: de opbouwers mogen niet aangevallen worden."
+}
+];
+
+/* ---------- Helpers ---------- */
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function clone(o){var r={};for(var k in o)r[k]=[o[k][0],o[k][1]];return r}
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function easeOut(t){return 1-Math.pow(1-t,3)}
+function lerp(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+
+var svg=document.getElementById("field");
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var D=null, pos={}, from={}, stepIdx=0, stepT=0, playing=!reduce, speed=1, lastTs=null;
+var nodes={}, gShadow, gTrails, gActors, curTrails=[], LAYER=null, holder="b", lastRot=null;
+function wantRot(dr){var fa=(dr.w+2*dr.m)/(dr.h+2*dr.m), land=window.innerWidth>window.innerHeight;return land?fa<1/1.15:fa>1.15}
+
+function initialPos(dr){var r={};for(var k in dr.actors)r[k]=dr.actors[k].p.slice();return r}
+function posAtStep(dr,idx){
+  var p=initialPos(dr);
+  for(var i=0;i<idx;i++){var mv=dr.steps[i].mv||{};for(var k in mv)p[k]=mv[k][1].slice()}
+  return p;
+}
+
+/* ---------- Scene ---------- */
+function build(dr){
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var m=dr.m, s=dr.size;
+  svg.setAttribute("viewBox",(-m)+" "+(-m)+" "+(dr.w+2*m)+" "+(dr.h+2*m));
+  var defs=el("defs",{},svg);
+  var mk=el("marker",{id:"arr",viewBox:"0 0 10 10",refX:"7",refY:"5",markerWidth:"4",markerHeight:"4",orient:"auto-start-reverse"},defs);
+  el("path",{d:"M0 0 L10 5 L0 10 z",fill:"#fff"},mk);
+  var cp=el("clipPath",{id:"clipF"},defs); el("rect",{x:-m,y:-m,width:dr.w+2*m,height:dr.h+2*m},cp);
+  var rot=wantRot(dr); lastRot=rot;
+  LAYER=el("g",rot?{transform:"rotate(-90)"}:{},svg);
+  if(rot)svg.setAttribute("viewBox",(-m)+" "+(-(dr.w+m))+" "+(dr.h+2*m)+" "+(dr.w+2*m));
+  holder="b";
+  // gras
+  el("rect",{x:-m,y:-m,width:dr.w+2*m,height:dr.h+2*m,fill:"#3E8A55"},LAYER);
+  var stripes=8, sw=(dr.w+2*m)/stripes;
+  for(var i=0;i<stripes;i+=2)el("rect",{x:-m+i*sw,y:-m,width:sw,height:dr.h+2*m,fill:"#438F5A"},LAYER);
+  if(!dr.noBorder)el("rect",{x:0,y:0,width:dr.w,height:dr.h,fill:"none",stroke:"rgba(255,255,255,.85)","stroke-width":0.08*s/0.55},LAYER);
+  if(dr.midline)el("line",{x1:dr.w/2,y1:0,x2:dr.w/2,y2:dr.h,stroke:"rgba(255,255,255,.6)","stroke-width":0.07},LAYER);
+  if(dr.yline){
+    var y=dr.yline;
+    el("line",{x1:y[0][0],y1:y[0][1],x2:y[1][0],y2:y[1][1],stroke:"#F5D020","stroke-width":0.14,"stroke-dasharray":"0.5 0.35"},LAYER);
+    for(var x=0;x<=dr.w;x+=dr.w/2)cone(x,y[0][1],"#F5D020",s*0.55);
+  }
+  (dr.hlines||[]).forEach(function(y){
+    el("line",{x1:0,y1:y,x2:dr.w,y2:y,stroke:"rgba(255,255,255,.75)","stroke-width":0.08*s/0.55,"stroke-dasharray":(0.45*s/0.55)+" "+(0.35*s/0.55)},LAYER);
+  });
+  (dr.boxes||[]).forEach(function(b){
+    el("rect",{x:b[0],y:b[1],width:b[2],height:b[3],fill:"none",stroke:"rgba(255,255,255,.85)","stroke-width":0.08*s/0.55},LAYER);
+  });
+  (dr.lines||[]).forEach(function(l){
+    el("line",{x1:l[0],y1:l[1],x2:l[2],y2:l[3],stroke:"rgba(255,255,255,.55)","stroke-width":0.06*s/0.55,"stroke-dasharray":(0.3*s/0.55)+" "+(0.3*s/0.55)},LAYER);
+  });
+  (dr.goals||[]).forEach(function(g){
+    var x=g[0], y=g[1], sd=g[2], gw=g[3]||2.4, dp=0.9*s/0.55, r;
+    if(sd==="t")r={x:x-gw/2,y:y-dp,width:gw,height:dp}; else if(sd==="b")r={x:x-gw/2,y:y,width:gw,height:dp};
+    else if(sd==="l")r={x:x-dp,y:y-gw/2,width:dp,height:gw}; else r={x:x,y:y-gw/2,width:dp,height:gw};
+    r.fill="rgba(255,255,255,.18)"; r.stroke="#fff"; r["stroke-width"]=0.12*s/0.55;
+    el("rect",r,LAYER);
+  });
+  gShadow=el("g",{"clip-path":"url(#clipF)"},LAYER);
+  (dr.cones||[]).forEach(function(c){cone(c[0],c[1],"#FF7A1A",s*0.6)});
+  (dr.pions||[]).forEach(function(p){pion(p[0],p[1],s)});
+  (dr.gates||[]).forEach(function(g){
+    el("line",{x1:g[0][0],y1:g[0][1],x2:g[1][0],y2:g[1][1],stroke:"rgba(255,255,255,.5)","stroke-width":0.06,"stroke-dasharray":"0.2 0.2"},LAYER);
+    pion(g[0][0],g[0][1],s); pion(g[1][0],g[1][1],s);
+  });
+  (dr.labels||[]).forEach(function(l){
+    var ly=(rot&&l.ry!=null)?l.ry:l.y;
+    var ta={x:l.x,y:ly,"text-anchor":(rot&&l.ra)?l.ra:(l.a||"start"),"font-size":0.55*s/0.55,fill:"#FFF6C2","font-family":"Atkinson Hyperlegible, system-ui, sans-serif"};
+    if(rot)ta.transform="rotate(90 "+l.x+" "+ly+")";
+    var t=el("text",ta,LAYER);
+    t.textContent=l.t;
+  });
+  gTrails=el("g",{},LAYER);
+  gActors=el("g",{},LAYER);
+  nodes={};
+  for(var k in dr.actors){
+    var a=dr.actors[k], g=el("g",{},gActors), n={g:g,t:a.t};
+    if(a.t==="ball"){
+      el("circle",{r:s*0.42,fill:"#fff",stroke:"#1b1b1b","stroke-width":s*0.08},g);
+      el("circle",{r:s*0.14,fill:"#1b1b1b"},g);
+    }else{
+      var coach=a.t==="coach", neutral=a.t==="neutral", joker=a.t==="joker"||neutral, blue=a.t==="team"||a.t==="teamK"||coach, gk=a.t==="teamK"||a.t==="defK";
+      var col=coach?"#3B4A42":neutral?"#A970FF":joker?"#F5C518":(blue?"var(--team)":"var(--def)");
+      n.side=joker?"j":(blue?"b":"o"); n.joker=joker; n.baseGk=gk||coach; n.idle=!!a.idle; n.gk=n.baseGk||n.idle;
+      if(n.idle)g.setAttribute("opacity","0.5");
+      if(gk)el("rect",{x:-s,y:-s,width:2*s,height:2*s,rx:s*0.35,fill:col,stroke:"#fff","stroke-width":s*0.18},g);
+      else{if(!n.baseGk)n.ring=el("circle",{r:s*1.45,fill:"none","stroke-width":s*0.2,opacity:0},g);el("circle",{r:s,fill:col,stroke:"#fff","stroke-width":s*0.18},g)}
+    }
+    nodes[k]=n;
+  }
+  // bal bovenop
+  for(var kb in nodes)if(nodes[kb].t==="ball")gActors.appendChild(nodes[kb].g);
+}
+function cone(x,y,col,s){var h=s*0.9;el("path",{d:"M"+(x-h*0.6)+" "+(y+h*0.45)+" L"+x+" "+(y-h*0.55)+" L"+(x+h*0.6)+" "+(y+h*0.45)+" Z",fill:col,stroke:"rgba(0,0,0,.25)","stroke-width":0.04},LAYER)}
+function pion(x,y,s){el("circle",{cx:x,cy:y,r:s*0.42,fill:"#FF7A1A",stroke:"#fff","stroke-width":s*0.12},LAYER);el("circle",{cx:x,cy:y,r:s*0.14,fill:"#fff"},LAYER)}
+
+/* ---------- Trails ---------- */
+function wavyPts(a,b,u){
+  var dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1, nx=-dy/L, ny=dx/L;
+  var k=Math.max(2,Math.round(L/1.1)), n=Math.max(8,Math.round(L*12)), pts=[];
+  for(var i=0;i<=n;i++){var v=i/n*u, amp=0.2*(D.size/0.55)*Math.sin(v*k*2*Math.PI)*Math.min(1,v*L/0.6);
+    pts.push((a[0]+dx*v+nx*amp).toFixed(3)+" "+(a[1]+dy*v+ny*amp).toFixed(3))}
+  return "M"+pts.join(" L");
+}
+function makeTrails(){
+  // vorige sporen vervagen
+  Array.prototype.forEach.call(gTrails.childNodes,function(p){p.setAttribute("opacity","0.28")});
+  curTrails=[];
+  var mv=D.steps[stepIdx].mv||{};
+  for(var k in mv){
+    var kind=mv[k][0]; if(kind==="none")continue;
+    var tt=D.actors[k].t, isTeam=tt==="team"||tt==="teamK", col=kind==="run"?(D.actors[k].t==="neutral"?"#CBA8FF":D.actors[k].t==="joker"?"#FFE27A":(isTeam?"#9DBBFF":"#FFC48A")):"#fff", sc=D.size/0.55;
+    var attrs={fill:"none",stroke:col,"stroke-width":0.13*sc,"stroke-linecap":"round"};
+    if(kind==="run")attrs["stroke-dasharray"]=(0.35*sc)+" "+(0.3*sc);
+    if(kind==="pass")attrs["marker-end"]="url(#arr)";
+    curTrails.push({k:k,kind:kind,a:from[k].slice(),b:mv[k][1].slice(),p:el("path",attrs,gTrails)});
+  }
+}
+function drawTrails(e){
+  curTrails.forEach(function(t){
+    if(t.kind==="dribble")t.p.setAttribute("d",wavyPts(t.a,t.b,e));
+    else{var q=lerp(t.a,t.b,e);t.p.setAttribute("d","M"+t.a[0]+" "+t.a[1]+" L"+q[0]+" "+q[1])}
+    t.p.style.display=e<0.02?"none":"";
+  });
+}
+
+/* ---------- Schaduw ---------- */
+function shadowOf(B,Dp,r){
+  var dx=Dp[0]-B[0], dy=Dp[1]-B[1], d=Math.hypot(dx,dy);
+  if(d<=r+0.05)return null;
+  var ang=Math.atan2(dy,dx), half=Math.asin(r/d), L=60;
+  return {ang:ang,half:half,d:d,
+    poly:[[Dp[0]-Math.sin(ang)*r*0.0+Math.cos(ang+Math.PI/2)*r,Dp[1]+Math.sin(ang+Math.PI/2)*r],
+          [B[0]+Math.cos(ang+half)*L,B[1]+Math.sin(ang+half)*L],
+          [B[0]+Math.cos(ang-half)*L,B[1]+Math.sin(ang-half)*L],
+          [Dp[0]+Math.cos(ang-Math.PI/2)*r,Dp[1]+Math.sin(ang-Math.PI/2)*r]]};
+}
+function render(){
+  for(var k in nodes){var p=pos[k];nodes[k].g.setAttribute("transform","translate("+p[0].toFixed(3)+" "+p[1].toFixed(3)+")")}
+  while(gShadow.firstChild)gShadow.removeChild(gShadow.firstChild);
+  if(!D.shadow){for(var k2 in nodes)if(nodes[k2].ring)nodes[k2].ring.setAttribute("opacity",0);return}
+  var B=pos.ball, R=D.size*1.6, sh=[], best=null, bd=1e9;
+  for(var kh in nodes){var nh=nodes[kh]; if(nh.t==="ball"||nh.idle)continue;
+    var dh=Math.hypot(pos[kh][0]-B[0],pos[kh][1]-B[1]); if(dh<bd){bd=dh;best=nh}}
+  if(best&&bd<D.size*2.6&&!best.joker)holder=best.side;
+  for(var k3 in nodes){var n3=nodes[k3]; if(n3.t==="ball"||n3.gk||n3.joker||n3.side===holder)continue;
+    var s=shadowOf(B,pos[k3],R); if(!s)continue; sh.push(s);
+    el("polygon",{points:s.poly.map(function(q){return q[0].toFixed(3)+","+q[1].toFixed(3)}).join(" "),fill:"rgba(10,30,18,.33)"},gShadow);
+  }
+  for(var k4 in nodes){var n=nodes[k4]; if(!n.ring)continue;
+    var P=pos[k4], dB=Math.hypot(P[0]-B[0],P[1]-B[1]);
+    if(dB<D.size*2.2||n.idle||(n.side!==holder&&!n.joker)){n.ring.setAttribute("opacity",0);continue}
+    var inS=sh.some(function(s){
+      var a=Math.atan2(P[1]-B[1],P[0]-B[0]), diff=Math.abs(((a-s.ang+3*Math.PI)%(2*Math.PI))-Math.PI);
+      return diff<s.half && dB>s.d;
+    });
+    n.ring.setAttribute("opacity",1);
+    n.ring.setAttribute("stroke",inS?"#FF5A5F":"#3BE07A");
+    n.ring.setAttribute("stroke-dasharray",inS?(D.size*0.5)+" "+(D.size*0.35):"none");
+  }
+}
+function applyIdle(){
+  for(var k in nodes){var n=nodes[k]; if(n.t==="ball")continue;
+    var st=!!(D.actors[k]&&D.actors[k].idle);
+    for(var i=0;i<=stepIdx;i++){var m=D.steps[i].idle; if(m&&(k in m))st=m[k]}
+    n.idle=st; n.gk=n.baseGk||st; n.g.setAttribute("opacity",st?"0.5":"1");
+  }
+}
+
+/* ---------- Afspelen ---------- */
+function setCaption(){
+  document.getElementById("capN").textContent="Stap "+(stepIdx+1)+" van "+D.steps.length;
+  document.getElementById("capT").textContent=D.steps[stepIdx].c;
+  var dots=document.getElementById("dots").children;
+  for(var i=0;i<dots.length;i++)dots[i].className=i<=stepIdx?"on":"";
+}
+function goStep(i,clearAll){
+  stepIdx=(i+D.steps.length)%D.steps.length;
+  pos=posAtStep(D,stepIdx); from=clone(pos); stepT=0; applyIdle();
+  if(clearAll||stepIdx===0)while(gTrails.firstChild)gTrails.removeChild(gTrails.firstChild);
+  makeTrails(); setCaption(); render();
+}
+function tick(ts){
+  if(lastTs===null)lastTs=ts;
+  var dt=Math.min(0.1,(ts-lastTs)/1000); lastTs=ts;
+  if(D&&playing){
+    var st=D.steps[stepIdx]; stepT+=dt*speed;
+    var t=Math.min(1,stepT/st.d), mv=st.mv||{};
+    for(var k in mv){var kind=mv[k][0], e=kind==="pass"?easeOut(t):ease(t);pos[k]=lerp(from[k],mv[k][1],e)}
+    var eT=ease(t); curTrails.forEach(function(tr){tr.e=tr.kind==="pass"?easeOut(t):eT});
+    curTrails.forEach(function(tr){
+      if(tr.kind==="dribble")tr.p.setAttribute("d",wavyPts(tr.a,tr.b,tr.e));
+      else{var q=lerp(tr.a,tr.b,tr.e);tr.p.setAttribute("d","M"+tr.a[0]+" "+tr.a[1]+" L"+q[0]+" "+q[1])}
+    });
+    render();
+    if(stepT>=st.d+0.35)goStep(stepIdx+1,false);
+  }
+  requestAnimationFrame(tick);
+}
+function showFinal(){ // stap direct in eindstand tonen (bij handmatig stappen)
+  var mv=D.steps[stepIdx].mv||{}; for(var k in mv)pos[k]=mv[k][1].slice();
+  drawTrails(1); stepT=D.steps[stepIdx].d; render();
+}
+
+/* ---------- Aantal kinderen ---------- */
+var KIDS=[6,7,8,9,10], N=9;
+try{var sv=parseInt(localStorage.getItem("ckc-kinderen"),10);if(KIDS.indexOf(sv)>=0)N=sv}catch(e){}
+function plan(n){return {ruiten:{6:[6],7:[7],8:[4,4],9:[5,4],10:[5,5]}[n], vakken:{6:[6],7:[7],8:[5,3],9:[5,4],10:[5,5]}[n]}}
+function lijst(a){return a.length<2?String(a[0]):a.slice(0,-1).join(", ")+" en "+a[a.length-1]}
+var VAK={3:"2 tegen 1",4:"2 tegen 1 plus de centrale middenvelder",5:"3 tegen 1 plus de centrale middenvelder",6:"3 tegen 1 plus de centrale middenvelder, en 1 kind wacht",7:"3 tegen 1 plus de centrale middenvelder, en 2 kinderen wachten"};
+var INDELING={
+  a:function(n,p){return "<strong>"+p.ruiten.length+(p.ruiten.length>1?" ruiten":" ruit")+"</strong> met "+lijst(p.ruiten)+" kinderen. Bij elke pion één kind; wie over is, wacht bij de start."},
+  b:function(n,p){return "<strong>"+p.vakken.length+(p.vakken.length>1?" vakken":" vak")+":</strong> "+p.vakken.map(function(g){return VAK[g]}).join("; ")+". Wie wacht, wisselt met de verdediger."},
+  c:function(n){return {
+    10:"<strong>De vorm uit de animatie, en 1 kind wacht.</strong> Na elke aanval wisselt het met een verdediger.",
+    9:"<strong>De vorm uit de animatie:</strong> boven 3 tegen 1 plus de middenvelder, onder 2 tegen 2.",
+    8:"<strong>Boven 3 tegen 1 plus de middenvelder, onder 2 tegen 1.</strong>",
+    7:"<strong>Boven 2 tegen 1 plus de middenvelder, onder 2 tegen 1.</strong>",
+    6:"<strong>Boven 2 tegen 1 plus de middenvelder, onder 1 tegen 1.</strong> De middenvelder maakt er onder 2 tegen 1 van."
+  }[n]},
+  d:function(n){return {
+    10:"<strong>De vorm uit de animatie, en 1 wissel.</strong> Wissel na elke aanval.",
+    9:"<strong>De vorm uit de animatie:</strong> op elke helft 3 opbouwers tegen 1 spits, plus de centrale middenvelder. Zonder keepers.",
+    8:"<strong>Blauw bouwt op met 3, oranje met 2.</strong> Plus 2 spitsen en de centrale middenvelder. Wissel na een paar minuten van kant.",
+    7:"<strong>Op elke helft 2 opbouwers tegen 1 spits,</strong> plus de centrale middenvelder.",
+    6:"<strong>Op elke helft 2 opbouwers, alleen blauw heeft een spits.</strong> Plus de centrale middenvelder. Wissel de rollen na 3 aanvallen."
+  }[n]+" Het handboek speelt met keepers: dat lukt pas met 11 of meer kinderen."}
+};
+function adv(x){return x+Math.max(2,Math.ceil(x*0.25))}
+function materiaal(n){
+  var p=plan(n), r=p.ruiten.length, v=p.vakken.length, hes=Math.ceil((n-1)/2), rr=[
+    ["Pionnen","4 per ruit",4*r,adv(4*r)],
+    ["Oranje hoedjes","4 per vak, 2 voor het onderste vak van C, 6 voor het partijveld",4*v+2+6,adv(4*v+8)],
+    ["Kleine doeltjes","2 aan de zijlijnen in C",2,2],
+    ["Doelen","pupillendoelen voor het partijspel",2,2],
+    ["Ballen","1 per ruit, 3 per vak, 4 bij het partijveld",r+3*v+4,Math.max(n+2,r+3*v+6)],
+    ["Hesjes in 2 kleuren","aantal per kleur",hes,hes+2],
+    ["Hesje, derde kleur","voor de centrale middenvelder",1,2]
+  ];
+  return rr;
+}
+function renderOverview(){
+  var p=plan(N);
+  document.getElementById("matBox").innerHTML=
+    '<table class="mat"><thead><tr><th>Bij '+N+' kinderen</th><th class="num">Minimaal</th><th class="num">Advies</th></tr></thead><tbody>'+
+    materiaal(N).map(function(m){return '<tr><td>'+m[0]+'<small>'+m[1]+'</small></td><td class="num">'+m[2]+'</td><td class="num">'+m[3]+'</td></tr>'}).join("")+
+    '</tbody></table><p class="note">Gerekend per opstelling: je zet alles vooraf neer. Advies is ruimer gerekend, zodat je een kapotte pion of lekke bal meteen kunt vervangen. Neem ook een balpomp mee.</p>';
+  document.getElementById("indTitle").textContent="Indeling bij "+N+" kinderen";
+  document.getElementById("indBox").innerHTML=
+    '<p>Zet <strong>'+p.ruiten.length+(p.ruiten.length>1?' ruiten':' ruit')+'</strong> en <strong>'+(p.vakken.length>1?p.vakken.length+' vakken':'1 vak')+' van 12 × 12 meter</strong> neer. Leg onder één van de vakken een tweede vak voor oefening C. Zet daarnaast <strong>één partijveld van ongeveer 24 × 34 meter</strong> met een middenlijn en aan beide kanten een doel.</p>'+
+    DRILLS.map(function(d){return '<div class="block"><h3>'+d.letter+'. '+d.tab+'</h3><p>'+INDELING[d.id](N,p)+'</p>'+
+      (d.ombouw?'<p class="note">'+d.ombouw+'</p>':'')+'</div>'}).join("");
+}
+function renderInfo(){
+  if(!D)return;
+  document.getElementById("info").innerHTML='<h2>'+D.letter+'. '+D.title+'</h2><p class="time">'+D.time+'</p>'+
+    '<p class="goal">'+D.goal+'</p>'+
+    '<div class="block"><h3>Neerzetten</h3><p>'+D.setup+'</p></div>'+
+    '<div class="block"><h3>Met '+N+' kinderen</h3><p>'+INDELING[D.id](N,plan(N))+'</p>'+(options().length>1?'<p class="note">Boven de animatie kies je welk vak je wilt zien.</p>':'')+'</div>'+
+    '<div class="block"><h3>Coachen</h3><ul>'+D.coach.map(function(c){return"<li>"+c+"</li>"}).join("")+'</ul></div>'+
+    '<div class="block"><h3>Moeilijker of makkelijker</h3><p>'+D.o10+'</p></div>'+
+    (D.ombouw?'<div class="block"><h3>Ombouwen</h3><p>'+D.ombouw+'</p></div>':'');
+}
+var kidsEl=document.getElementById("kids");
+KIDS.forEach(function(k){
+  var b=document.createElement("button");b.type="button";b.textContent=k;b.setAttribute("aria-label",k+" kinderen");
+  b.addEventListener("click",function(){setN(k)});kidsEl.appendChild(b);
+});
+function setN(k){
+  N=k; try{localStorage.setItem("ckc-kinderen",String(k))}catch(e){}
+  Array.prototype.forEach.call(kidsEl.children,function(b){b.setAttribute("aria-pressed",b.textContent===String(k)?"true":"false")});
+  renderOverview(); renderInfo(); if(BASE)applyVariant(VAR);
+}
+setN(N);
+
+/* ---------- Varianten per groepsgrootte ---------- */
+var BASE=null, VAR=null;
+function options(){
+  if(!BASE)return [];
+  var p=plan(N), o=[], std={id:null,label:BASE.stdLabel||"Standaard"};
+  if(!BASE.stdWhen||BASE.stdWhen(N,p))o.push(std);
+  (BASE.variants||[]).forEach(function(v){if(v.when(N,p))o.push(v)});
+  if(!o.length)o.push(std);
+  return o;
+}
+function viewOf(v){
+  if(!v)return BASE;
+  var r={}; for(var k in BASE)r[k]=BASE[k];
+  for(var k2 in v)if(k2!=="when"&&k2!=="label"&&k2!=="id")r[k2]=v[k2];
+  return r;
+}
+function applyVariant(vid){
+  var o=options(), v=o[0];
+  o.forEach(function(x){if((x.id||null)===vid)v=x});
+  VAR=v.id||null; D=viewOf(VAR?v:null);
+  build(D);
+  var dots=document.getElementById("dots"); dots.innerHTML="";
+  D.steps.forEach(function(){dots.appendChild(document.createElement("i"))});
+  document.getElementById("lgShadow").style.display=D.shadow?"":"none";
+  var hasJ=false, hasN=false; for(var ka in D.actors){if(D.actors[ka].t==="joker")hasJ=true; if(D.actors[ka].t==="neutral")hasN=true}
+  document.getElementById("lgNeutral").style.display=hasN?"":"none";
+  document.getElementById("lgJoker").style.display=hasJ?"":"none";
+  goStep(0,true); if(!playing)showFinal();
+  var bar=document.getElementById("variants"); bar.innerHTML="";
+  if(o.length<2){bar.hidden=true;return}
+  bar.hidden=false;
+  o.forEach(function(x){
+    var b=document.createElement("button"); b.type="button"; b.textContent=x.label;
+    b.setAttribute("aria-pressed",(x.id||null)===VAR?"true":"false");
+    b.addEventListener("click",function(){applyVariant(x.id||null)}); bar.appendChild(b);
+  });
+}
+function ext(a,b){var r={};for(var k in a)r[k]=a[k];for(var k2 in b)r[k2]=b[k2];return r}
+
+/* ---------- UI ---------- */
+var tabs=document.getElementById("tabs"), ov=document.getElementById("ov"), dr=document.getElementById("drill");
+var views=[{id:"overzicht",letter:"",tab:"Overzicht"}].concat(DRILLS);
+views.forEach(function(v,i){
+  var b=document.createElement("button"); b.setAttribute("role","tab");
+  b.innerHTML=(v.letter?'<span class="l">'+v.letter+'</span>':'')+v.tab;
+  b.addEventListener("click",function(){select(i)}); tabs.appendChild(b);
+});
+var tl=document.getElementById("timeline");
+DRILLS.forEach(function(d,i){
+  var b=document.createElement("button");
+  b.style.flex=String(d.min||1);
+  b.innerHTML="<b>"+d.letter+" "+d.tab+"</b><small>"+d.time+"</small>";
+  b.addEventListener("click",function(){select(i+1)}); tl.appendChild(b);
+});
+function select(i){
+  Array.prototype.forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j===i?"true":"false")});
+  if(i===0){ov.hidden=false;dr.hidden=true;D=null;BASE=null;if(location.hash){try{history.replaceState(null,"",location.href.split("#")[0])}catch(e){}}return}
+  ov.hidden=true;dr.hidden=false;BASE=DRILLS[i-1];VAR=null;applyVariant(null);
+  renderInfo();
+  location.hash=D.id;
+}
+document.getElementById("bPlay").addEventListener("click",function(){
+  playing=!playing; this.textContent=playing?"Pauze":"Afspelen";
+  if(playing&&stepT>=D.steps[stepIdx].d)goStep(stepIdx+1,false);
+});
+document.getElementById("bNext").addEventListener("click",function(){goStep(stepIdx+1,false);if(!playing)showFinal()});
+document.getElementById("bPrev").addEventListener("click",function(){goStep(stepIdx-1,true);if(!playing)showFinal()});
+document.getElementById("bSlow").addEventListener("click",function(){
+  speed=speed===1?0.5:1; this.setAttribute("aria-pressed",speed!==1);this.textContent=speed===1?"Langzaam":"Normaal tempo";
+});
+document.getElementById("bPlay").textContent=playing?"Pauze":"Afspelen";
+var stage=document.querySelector(".stage"), bFs=document.getElementById("bFs"), bTxt=document.getElementById("bTxt"), wl=null;
+function setFs(on){
+  stage.classList.toggle("fs",on); document.body.classList.toggle("fsopen",on);
+  bFs.textContent=on?"Sluiten":"Volledig scherm"; bTxt.hidden=!on;
+  if(on){
+    var r=document.documentElement;
+    try{if(r.requestFullscreen&&!document.fullscreenElement)r.requestFullscreen().catch(function(){})}catch(e){}
+    try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wl=w}).catch(function(){})}catch(e){}
+  }else{
+    try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}catch(e){}
+    if(wl){wl.release().catch(function(){});wl=null}
+    stage.classList.remove("notext"); bTxt.textContent="Tekst uit"; bTxt.setAttribute("aria-pressed","false");
+  }
+}
+bFs.addEventListener("click",function(){setFs(!stage.classList.contains("fs"))});
+bTxt.addEventListener("click",function(){var off=stage.classList.toggle("notext");this.textContent=off?"Tekst aan":"Tekst uit";this.setAttribute("aria-pressed",off)});
+svg.addEventListener("click",function(){document.getElementById("bPlay").click()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&stage.classList.contains("fs"))setFs(false)});
+document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement&&stage.classList.contains("fs"))setFs(false)});
+
+var start=0, h=(location.hash||"").replace("#","");
+DRILLS.forEach(function(d,i){if(d.id===h)start=i+1});
+select(start);
+window.addEventListener("hashchange",function(){var h2=location.hash.replace("#","");DRILLS.forEach(function(d,i){if(d.id===h2&&BASE!==d)select(i+1)});if(!h2&&D)select(0)});
+window.addEventListener("resize",function(){
+  if(!D||wantRot(D)===lastRot)return;
+  var keep=stepIdx; build(D); goStep(keep,true); if(!playing)showFinal();
+});
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
